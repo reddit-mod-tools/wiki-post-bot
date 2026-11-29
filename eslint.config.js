@@ -16,6 +16,21 @@ export default defineConfig([
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    rules: {
+      // `if (count)` skips 0, so compare numbers explicitly. Strings can be
+      // checked this way because we usually treat '' as missing. Objects may
+      // still be checked for null this way.
+      '@typescript-eslint/strict-boolean-expressions': [
+        'error',
+        {
+          allowString: true,
+          allowNullableString: true,
+          allowNumber: false,
+          allowNullableObject: true,
+        },
+      ],
+      curly: ['error', 'multi-line', 'consistent'],
+    },
   },
   {
     files: ['**/*.{js,mjs,cjs,ts,tsx}'],

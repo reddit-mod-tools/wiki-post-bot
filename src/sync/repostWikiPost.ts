@@ -37,9 +37,10 @@ export async function repostWikiPost(
     );
     const postMap =
       configPage !== null ? parsePostMap(configPage.content) : null;
-    const entry = postMap?.isValid
-      ? postMap.entries.find((candidate) => candidate.wikiPage === wikiPage)
-      : undefined;
+    const entry =
+      postMap?.isValid === true
+        ? postMap.entries.find((candidate) => candidate.wikiPage === wikiPage)
+        : undefined;
     if (configPage === null || entry === undefined) {
       return `The config entry for "${wikiPage}" has an error. Fix it (see "View wiki post status") and try again.`;
     }

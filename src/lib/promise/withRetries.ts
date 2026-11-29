@@ -80,10 +80,10 @@ function logErrorOmittingResponse({
 }) {
   errorLogger(`withRetries (try ${currentTry} of ${maxTries}): got an error`);
   const errAny = err as any;
-  if (errAny.response) {
+  if (errAny.response != null) {
     errorLogger(err.message);
     errorLogger(err.stack);
-    if (errAny.options) {
+    if (errAny.options != null) {
       errorLogger(errAny.options);
     } else {
       errorLogger(err);
