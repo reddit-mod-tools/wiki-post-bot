@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { reddit } from '@devvit/web/server';
 import type {
   OnAppInstallRequest,
   OnAppUpgradeRequest,
@@ -31,6 +32,11 @@ triggers.post('/on-mod-action', async (c) => {
   if (input.action !== 'wikirevise') {
     return c.json<TriggerResponse>({ status: 'success' }, 200);
   }
+  // Our own config page notes are a wiki edit too. Syncing on them could
+  // only find our own edit, and a sync that writes again would loop.
+  if (await isOwnEdit(input)) {
+    return c.json<TriggerResponse>({ status: 'success' }, 200);
+  }
 
   try {
     const config = await loadConfigAndLogger();
@@ -53,4 +59,11 @@ async function setUpAndSync(
     logger.error('Install/upgrade setup failed', error);
   }
   return json({ status: 'success' }, 200);
+}
+
+async function isOwnEdit(input: OnModActionRequest): Promise<boolean> {
+  const editor = input.moderator?.name;
+  if (!editor) return false;
+  const appUser = await reddit.getAppUser();
+  return appUser?.username.toLowerCase() === editor.toLowerCase();
 }

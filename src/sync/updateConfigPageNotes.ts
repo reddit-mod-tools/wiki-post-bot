@@ -140,7 +140,12 @@ export function _writeCurrentPostLinks(
 
   // Re-serializing can normalize a little whitespace, so only do it when a
   // link actually changed. lineWidth 0 keeps long titles from being folded.
-  return hasChanges ? doc.toString({ lineWidth: 0 }) : configText;
+  if (!hasChanges) return configText;
+  const newText = doc.toString({ lineWidth: 0 });
+  // Reddit drops the trailing newline when it saves a wiki page, and the
+  // first entry's link reads back as a comment on the list, so a page whose
+  // links are already right can still look changed here.
+  return newText.trimEnd() === configText.trimEnd() ? configText : newText;
 }
 
 /** Remove our link lines from a comment; null when nothing is left */

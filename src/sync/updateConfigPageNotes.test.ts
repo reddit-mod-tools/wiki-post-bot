@@ -50,6 +50,28 @@ describe(_writeCurrentPostLinks, () => {
     expect(result.match(/Current post:/g)).toHaveLength(1);
   });
 
+  it('returns the saved page when its first entry already has the right link', () => {
+    // As Reddit stores it: no trailing newline, and nothing else above the
+    // first entry, so yaml reads the link as a comment on the list.
+    const saved = `posts:
+  # Current post: https://www.reddit.com/r/example/comments/abc123/ (set by wiki-post-bot)
+  - wikiPage: league/feedback
+    title: "Megathread: Nobody Asked For This Patch"
+    sticky: 2`;
+
+    expect(
+      _writeCurrentPostLinks(
+        saved,
+        new Map([
+          [
+            'league/feedback',
+            'https://www.reddit.com/r/example/comments/abc123/',
+          ],
+        ])
+      )
+    ).toBe(saved);
+  });
+
   it('returns the same text when the links already match', () => {
     const links = new Map([
       ['rules', 'https://www.reddit.com/r/example/comments/new1/'],
